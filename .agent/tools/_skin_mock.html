@@ -152,10 +152,12 @@
   const alt = q.get("alt") || "";
   document.getElementById("mk-title").textContent = title;
   document.getElementById("mk-title2").textContent = title;
-  /* 没有副标题（没传 alt）就把整个 h2 隐藏 —— 别留一条空行，.alttitle 自带上下边距 */
+  /* 副标题（h2.alttitle）**永远显示**：它的作用之一是让人看见 --alttitle 这个颜色，
+     所以没传 alt 时不再整条隐藏（旧行为），而是放一句占位文字 —— 否则整页预览里
+     这一档颜色就凭空消失了（2026-11-29 修）。
+     ⚠️ 占位文字只说明"数据缺"，不代表真站有这行；补上原文标题（速览页的 alt 参数）后自动换掉。 */
   const altEl = document.getElementById("mk-alt");
-  altEl.textContent = alt;
-  if (!alt) altEl.style.display = "none";
+  altEl.textContent = alt || "（原文タイトル未記録）";
   document.title = name;
   /* 主题 css 同上：.agent/tools/ → 仓库根目录，往上两级。
      ⚠️ 必须绕过 HTTP 缓存，否则改了 css 在平铺里看不到变化：

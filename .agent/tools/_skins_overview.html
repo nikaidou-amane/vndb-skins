@@ -58,6 +58,9 @@
   .tile .meta { padding: 7px 12px 9px; color: var(--dim); font-size: 11px;
                 font-family: Consolas, monospace; line-height: 1.75; }
   .tile .meta b { color: #c9d1d9; font-weight: 500; }
+  /* 标题两档的色块：boxtitle / alttitle 一眼对比，不用去矩阵里找 */
+  .tile .meta .chip { display: inline-block; width: 9px; height: 9px; border-radius: 2px;
+                      border: 1px solid rgba(255,255,255,.25); vertical-align: -1px; margin: 0 3px; }
   .tile .meta a { float: right; text-decoration: none; }
 </style>
 </head>
@@ -253,12 +256,18 @@ async function fetchCss(rel) {
     const c = {};
     for (const [key, varName] of CHIPS) c[key] = (vars[varName.replace("--", "")] || "").trim();
     const [bL, bC, bH] = hex2oklch(c.bodybg), [lL, lC, lH] = hex2oklch(c.link);
+    /* 标题两档（--boxtitle / --alttitle）的同族关系：§4 要求 alttitle 与 boxtitle **同族提亮**，
+       所以这里把两者的色相差与 ΔE00 一起算出来（下面矩阵里各占一列）。 */
+    const [, , btH] = c.boxtitle ? hex2oklch(c.boxtitle) : [0, 0, 0];
+    const [, , atH] = c.alttitle ? hex2oklch(c.alttitle) : [0, 0, 0];
     const pn = nums(vars["photo-shade"] || "rgba(0,0,0,0)");
     const pageBase = pn.length === 4 ? over(oklch2hex(0.10, 0.025, bH), pn[3], c.bodybg) : c.bodybg;
     data.push({
       name, vnEn, group, label, c, bH: +bH.toFixed(1), lH: +lH.toFixed(1), dH: hd(lH, bH),
       dE_mt: +de00(c.link, c.maintext).toFixed(1),
       dE_go: +de00(c.link, c.grayedout).toFixed(1),
+      btH: +btH.toFixed(1), atH: +atH.toFixed(1), dHT: hd(btH, atH),
+      dET: c.boxtitle && c.alttitle ? +de00(c.boxtitle, c.alttitle).toFixed(1) : "",
       cr: cr(c.link, pageBase),
       bgW: (vars["theme-bg-w"] || "").trim(),
       pos: (vars["theme-bg-pos"] || "").trim(),
@@ -274,7 +283,8 @@ async function fetchCss(rel) {
   const mx = document.createElement("table");
   mx.className = "mx";
   const head = ["主题"].concat(CHIPS.map(([, v]) => v))
-                          .concat(["色相差", "ΔE 正文", "ΔE 弱化", "对比 页底", "位置", "bg-w", "渐隐", "薄纱 α"]);
+                          .concat(["色相差", "ΔE 正文", "ΔE 弱化", "对比 页底",
+                                   "标题色相差", "标题 ΔE", "位置", "bg-w", "渐隐", "薄纱 α"]);
   mx.innerHTML = "<thead><tr>" + head.map(h => `<th>${h}</th>`).join("") + "</tr></thead><tbody></tbody>";
   const tb = mx.querySelector("tbody");
   const COLS = head.length;                 /* 分组标题行要跳满列 */
@@ -294,6 +304,8 @@ async function fetchCss(rel) {
       + `<td class="num ${d.dE_mt >= 22 ? "pass" : "warn"}">${d.dE_mt}</td>`
       + `<td class="num ${d.dE_go >= 18 ? "pass" : "warn"}">${d.dE_go}</td>`
       + `<td class="num ${d.cr >= 8 ? "pass" : "warn"}">${d.cr}</td>`
+      + `<td class="num ${d.dHT <= 30 ? "pass" : "warn"}" title="--boxtitle H${d.btH}° / --alttitle H${d.atH}°">${d.dHT}°</td>`
+      + `<td class="num">${d.dET}</td>`
       + `<td class="num">${d.pos}</td><td class="num">${d.bgW}</td><td class="num">${d.fade}</td>`
       + `<td class="num" title="${d.shadeRaw}">${d.shade === "" ? "—" : d.shade}</td>`;
     tb.appendChild(tr);
@@ -323,11 +335,17 @@ async function fetchCss(rel) {
     /* 预览页里的主副标题 = **作品名**：主标题（`#mk-title` / h1）= 日文原名（各 css 文件头第 3 段），
        副标题（`#mk-alt` / h2.alttitle）= 罗马字（THEMES 里那条）。
        ⚠️ mock 的契约仍是 title = 主 / alt = 副，所以这里只是把两个值换了位。
-       ⚠️ 有 3 套（naitou_maia / kazami_yui / enamori_senri）文件头第 3 段写的就是作品名的**罗马字**，
-          取不到日文原名 → 这时主标题就用那唯一的标题、**副标题留空**（否则两行一模一样）。
-          补齐办法：把那 3 个文件头第 3 段换成日文原名，这里自动生效。 */
+       ⚠️ 有 7 套（arise_kaguya / enamori_senri / kazami_yui / miyaguni_akari /
+          naitou_maia / sorakado_ao / takakura_anri）文件头里**取不到日文原名**（没写，或写的就是罗马字），
+          这些套的副标题用一句占位文字顶上（2026-11-29 起不再留空 —— 留空会让 mock 隐藏整行，
+          整页预览里就看不出 --alttitle 的颜色了）。
+          补齐办法：把这些文件头第 3 段换成日文原名，这里自动换成真标题。 */
     const vnMain = d.label.vn || d.vnEn;
-    const vnSub = vnMain === d.vnEn ? "" : d.vnEn;
+    /* 副标题（h2.alttitle）**一律给内容**：空串会让 mock 页把那一行隐藏，
+       整页预览里就看不到 --alttitle 的颜色了（2026-11-29 修）。
+       7 套皮肤的文件头里没有日文原名（或原名就等于罗马字），这 7 套用占位文字顶上；
+       把原文标题补进文件头第 3 段之后，这里会自动变成真标题。 */
+    const vnSub = vnMain === d.vnEn ? "（原文タイトル未記録）" : d.vnEn;
     const qs = new URLSearchParams({ theme: d.name, title: vnMain, alt: vnSub, t: STAMP });
     const t = document.createElement("div");
     t.className = "tile";
@@ -338,6 +356,9 @@ async function fetchCss(rel) {
       <div class="frame"><iframe loading="lazy" src="_skin_mock.html?${qs}" scrolling="no"></iframe></div>
       <div class="meta">
         <a href="_skin_mock.html?${qs}" target="_blank">单独打开 &nearr;</a>
+        <b>标题色</b> <i class="chip" style="background:${d.c.boxtitle}"></i>${d.c.boxtitle} H${d.btH}°
+        &rarr; <i class="chip" style="background:${d.c.alttitle}"></i>${d.c.alttitle} H${d.atH}°
+        <b>ΔH</b> <span class="${d.dHT <= 30 ? "pass" : "warn"}">${d.dHT}°</span><br>
         <b>bg</b> ${d.c.bodybg} L${d.bL} H${d.bH}° &nbsp; <b>link</b> ${d.c.link} L${d.lL} C${d.lC} H${d.lH}°<br>
         <b>色相差</b> ${d.dH}° &nbsp; <b>ΔE</b> 正文 ${d.dE_mt} / 弱化 ${d.dE_go} &nbsp; <b>对比</b> ${d.cr}:1<br>
         <b>图</b> ${d.pos} ・ ${d.bgW} ・ 渐隐 ${d.fade} ・ <b>薄纱</b> <span title="--photo-shade: ${d.shadeRaw}">α${d.shade === "" ? "—" : d.shade}</span> &nbsp; ${d.vnEn}
