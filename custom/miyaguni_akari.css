@@ -78,17 +78,17 @@
 
   /* ---- 本主题自定义（官方皮肤里没有的变量） ---- */
   /* 背景图：只保留 jsDelivr 一条源（GitHub raw 直链缓存只有几分钟，已弃用）。
-     当前地址钉在 @e8912cf9… 这个固定 commit；文件名 miyaguni_akari-c4282432….avif
+     当前地址钉在 @e73e44f6… 这个固定 commit；文件名 miyaguni_akari-c4282432….avif
      是提交上去的成品（**没有** jsDelivr 变换后缀，本身就是 1155×1342 的 avif）。
      ⚠️ 声明末尾必须有分号，最后一项后面不能留逗号：
         尾逗号 / 漏分号会让 --theme-bg 变成非法值，图片完全不显示（这次的坑就是这么来的）。
      ⚠️ 缓存（实测）：@main 是分支引用，jsDelivr 回 `max-age=604800`（浏览器 7 天强缓存，
-        过期后复验一次）；写固定 commit SHA（即当前的 @e8912cf9…）则回
+        过期后复验一次）；写固定 commit SHA（即当前的 @e73e44f6…）则回
         `max-age=31536000, immutable`（1 年，期间连刷新都不发请求）。
         换图时顺手改这里就行 —— 文件名本身就是内容哈希，换图必然要改 URL，
         所以固定版本不增加任何维护成本。 */
   --theme-bg:
-    url("https://fastly.jsdelivr.net/gh/nikaidou-amane/vn-assets@e8912cf91f860414ef791d33d0d1f0699c355442/senmomo/miyaguni_akari-c428243210489f9f3adbd49b66ba51bcf6c0d349.avif");
+    url("https://fastly.jsdelivr.net/gh/nikaidou-amane/vn-assets@e73e44f6f34554b0221d1dd89b7b7cfd1782ca19/senmomo/miyaguni_akari-c428243210489f9f3adbd49b66ba51bcf6c0d349.avif");
 
   /* 图片尺寸：「宽度」是主变量，只调倍数一处，高度自动算出来。
      ⚠️ 口径（2026-10-09 改）：**不再用单一的 vw**，改成「页头高标尺」与「视口比例」**取小者** ——

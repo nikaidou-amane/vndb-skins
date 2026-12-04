@@ -38,7 +38,7 @@
 
    背景图：GitHub 仓库 nikaidou-amane/**vn-assets**
            → futamata_renai/umino_miyako-f2897c61….avif
-           实际引用走 jsDelivr CDN（fastly 节点），固定在 commit 18f68f2b（含本图的那次提交）。
+           实际引用走 jsDelivr CDN（fastly 节点），固定在 commit e73e44f6（含本图的那次提交）。
            ⚠️ 这个文件名**没有 @1192w 之类的变换后缀**（是仓库里原样提交的成品），
               所以换图同样 = 换整个文件名，没有其它玩法。
            ⚠️ 地址栏里的 github.com/.../blob/... 是网页地址，不能当图片外链。
@@ -129,11 +129,11 @@
   /* 背景图：只保留 jsDelivr 一条源（GitHub raw 直链缓存只有几分钟，已弃用）。
      ⚠️ 声明末尾必须有分号，最后一项后面不能留逗号：
         尾逗号 / 漏分号会让 --theme-bg 变成非法值，图片完全不显示。
-     ⚠️ 缓存：@18f68f2b… 是固定的 commit SHA（不是 @main 分支引用），
+     ⚠️ 缓存：@e73e44f6… 是固定的 commit SHA（不是 @main 分支引用），
         所以 jsDelivr 回 `max-age=31536000, immutable`，浏览器一年内连刷新都不发请求。
         换图时顺手把 SHA 和文件名一起改掉即可 —— 文件名里的 -f2897c61… 本身就是内容哈希。 */
   --theme-bg:
-    url("https://fastly.jsdelivr.net/gh/nikaidou-amane/vn-assets@18f68f2bbbd5ae63479462d331ff152544e18765/futamata_renai/umino_miyako-f2897c61d8c8cc11d6f22552b985d9fa6efe1ac3.avif");
+    url("https://fastly.jsdelivr.net/gh/nikaidou-amane/vn-assets@e73e44f6f34554b0221d1dd89b7b7cfd1782ca19/futamata_renai/umino_miyako-f2897c61d8c8cc11d6f22552b985d9fa6efe1ac3.avif");
 
   /* 图片尺寸：「宽度」是主变量，只调倍数一处，高度自动算出来。
      ⚠️ 口径（2026-10-09 改）：**不再用单一的 vw**，改成「页头高标尺」与「视口比例」**取小者** ——
