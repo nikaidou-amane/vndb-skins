@@ -125,13 +125,13 @@
   /* 背景图：只保留 jsDelivr 一条源（GitHub raw 直链缓存只有几分钟，已弃用）。
      ⚠️ 声明末尾必须有分号，最后一项后面不能留逗号：
         尾逗号 / 漏分号会让 --theme-bg 变成非法值，图片完全不显示。
-     ⚠️ 缓存：@e55d8cdd… 是固定的 commit SHA（不是 @main 分支引用），
+     ⚠️ 缓存：@e73e44f6… 是固定的 commit SHA（不是 @main 分支引用），
         所以 jsDelivr 回 `max-age=31536000, immutable`，浏览器一年内连刷新都不发请求。
         换图时顺手把 SHA 和文件名一起改掉即可 —— 文件名里的 -b6ce3005… 本身就是内容哈希。
      ⚠️ 这张是全画幅、1620×1080，体积比别张明显大（别张多是 40~80KB）；
         嫌首屏重的话可以压一版再传，或把 --theme-bg-w 调小（浏览器会自己按需解码）。 */
   --theme-bg:
-    url("https://fastly.jsdelivr.net/gh/nikaidou-amane/vn-assets@e55d8cdd716360092b48d07d1a6a849d1afb0094/irotoridori_no_sekai/nikaidou_shinku-b6ce30056ac91ca70fcf67fee409449b088d27dd.avif");
+    url("https://fastly.jsdelivr.net/gh/nikaidou-amane/vn-assets@e73e44f6f34554b0221d1dd89b7b7cfd1782ca19/irotoridori_no_sekai/nikaidou_shinku-b6ce30056ac91ca70fcf67fee409449b088d27dd.avif");
 
   /* 图片尺寸：「宽度」是主变量，只调倍数一处，高度自动算出来。
      ⚠️ 口径（2026-10-09 改）：**不再用单一的 vw**，改成「页头高标尺」与「视口比例」**取小者** ——

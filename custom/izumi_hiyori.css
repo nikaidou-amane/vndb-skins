@@ -115,13 +115,13 @@
   /* 背景图：只保留 jsDelivr 一条源（GitHub raw 直链缓存只有几分钟，已弃用）。
      ⚠️ 声明末尾必须有分号，最后一项后面不能留逗号：
         尾逗号 / 漏分号会让 --theme-bg 变成非法值，图片完全不显示。
-     ⚠️ 缓存：@122aba3d… 是固定的 commit SHA（不是 @main 分支引用），
+     ⚠️ 缓存：@e73e44f6… 是固定的 commit SHA（不是 @main 分支引用），
         所以 jsDelivr 回 `max-age=31536000, immutable`，浏览器一年内连刷新都不发请求。
         换图时顺手把 SHA 和文件名一起改掉即可 —— 文件名里的 -f38f3ecb… 本身就是内容哈希。
      ⚠️ 这个文件名被换过内容：@122aba3d 里是**转过 90° 的竖版**，旧的横版挂在 @ebed563e 上。
         两个 SHA 不同，所以新旧两份缓存互不干扰，改 SHA 就等于强制刷新。 */
   --theme-bg:
-    url("https://fastly.jsdelivr.net/gh/nikaidou-amane/vn-assets@122aba3d610c77934c11ceb58e3e4f6184ac4e98/hamikuri/izumi_hiyori-f38f3ecb31032c4da16c0322f944a51c7c131cd9.png@1192w.avif");
+    url("https://fastly.jsdelivr.net/gh/nikaidou-amane/vn-assets@e73e44f6f34554b0221d1dd89b7b7cfd1782ca19/hamikuri/izumi_hiyori-f38f3ecb31032c4da16c0322f944a51c7c131cd9.png@1192w.avif");
 
   /* 图片尺寸：「宽度」是主变量，只调倍数一处，高度自动算出来。
      ⚠️ 口径（2026-10-09 改）：**不再用单一的 vw**，改成「页头高标尺」与「视口比例」**取小者** ——
