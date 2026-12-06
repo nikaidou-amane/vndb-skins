@@ -159,11 +159,18 @@ const over = (fg, alpha, bg) => { const f = hex2rgb(fg), b = hex2rgb(bg);
   return rgb2hex([0, 1, 2].map(i => alpha*f[i] + (1 - alpha)*b[i])); };
 const hd = (a, b) => { let d = Math.abs(a - b) % 360; return +(d > 180 ? 360 - d : d).toFixed(1); };
 
-/* ===================== 主题清单（全部 25 套） =====================
+/* ===================== 主题清单（全部 30 套） =====================
    名字必须和 custom/<name>.css 对得上；`vnEn` 是作品名的**罗马字**，
    只在文件头取不到作品名时用来兜底（主标题优先用文件头里的作品名，副标题给罗马字）。
    分组只为看的时候好找，不影响渲染。 */
 const GROUPS = [
+  ["2026-12 新增", [
+    ["furukawa_ren",    "Dekinai Watashi ga, Kurikaesu."],
+    ["kuchiki_touko",   "Kara no Shoujo"],
+    ["kujou_shizuru",   "Maho x Roba -Witches Spiritual Home-"],
+    ["seira",           "Goshujin-sama, Seira ni Yume Mitai na Icha Love Gohoushi Sasete Itadakemasu ka"],
+    ["yoruno_sakura",   "Dimension Totsu Lovers!!"],
+  ]],
   ["2026-11 新增", [
     ["inashiro_mikoto", "Madohi Shiroki no Kamikakushi"],
     ["kurose_tsubasa",  "Kimi no Hitomi ni Hit Me"],

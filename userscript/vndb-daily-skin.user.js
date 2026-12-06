@@ -2,7 +2,7 @@
 // @name         VNDB Daily Skin
 // @name:zh-CN   VNDB 每日皮肤
 // @namespace    https://github.com/nikaidou-amane/vndb-skins
-// @version      2.10.0
+// @version      2.11.0
 // @description  按本地日期在 vndb-skins/custom/ 的多套主题之间轮换；document-start 同步注入，不再先闪默认皮肤
 // @author       nikaidou-amane
 // @match        https://vndb.org/*
@@ -20,7 +20,7 @@
    用法
    --------------------------------------------------------------------------
    默认：按配置的「轮换间隔 + 时间点」换皮肤（见 ROTATION），同一时间段内所有页面/刷新都是同一套。
-   选序规则（**不是**固定顺序）：每 N 次换肤算一个「块」（N = 主题数量，现为 20），
+   选序规则（**不是**固定顺序）：每 N 次换肤算一个「块」（N = 主题数量，现为 30），
    块内是全部主题的随机排列 → 每 N 次里每套主题正好出现一次，但块与块之间的先后顺序都不一样；
    并且保证【相邻两次不会是同一套】。
 
@@ -103,14 +103,14 @@
      --------------------------------------------------------------------- */
 
   /** 主题仓库（只有这个仓库的 custom/ 会被加载）。SHA 要对上 commit，
-      改动 custom/ 里的主题后要一起换（当前 = "feat: replace mukou_aoi image + sync comments to tuned values"，
-      已包含全部 25 套主题，含 mukou_aoi 的新图）。 */
+      改动 custom/ 里的主题后要一起换（当前 = "feat: add five 2026-12 character skins"，
+      已包含全部 30 套主题，含 2026-12 新增的 5 套）。 */
   const CDN_BASES = [
-    'https://fastly.jsdelivr.net/gh/nikaidou-amane/vndb-skins@c5f3abf27edb8b75c7b8b271655d2314674fddc7/custom/',
-    'https://cdn.jsdelivr.net/gh/nikaidou-amane/vndb-skins@c5f3abf27edb8b75c7b8b271655d2314674fddc7/custom/',
+    'https://fastly.jsdelivr.net/gh/nikaidou-amane/vndb-skins@5e5c6756e20ab7c3f54c9de8d9bcd9482b990e25/custom/',
+    'https://cdn.jsdelivr.net/gh/nikaidou-amane/vndb-skins@5e5c6756e20ab7c3f54c9de8d9bcd9482b990e25/custom/',
   ];
 
-  /** 主题清单：name 就是 custom/ 下的文件名去掉 .css，按目录名排序（现为 25 套）。
+  /** 主题清单：name 就是 custom/ 下的文件名去掉 .css，按目录名排序（现为 30 套）。
       加/删主题只改这个数组；⚠️ 主题数量 N 参与选序，增删会重排之后所有时段的安排
       （必然如此：要让"相邻两次不同"，选序就得知道 N）。 */
   const THEMES = [
@@ -118,11 +118,14 @@
     'arise_kaguya',
     'ayase_aisa',
     'enamori_senri',
+    'furukawa_ren',
     'himeno_towa',
     'inashiro_mikoto',
     'izumi_hiyori',
     'kazami_yui',
     'koizuka_mana',
+    'kuchiki_touko',
+    'kujou_shizuru',
     'kurose_tsubasa',
     'misakura_rin',
     'miyaguni_akari',
@@ -132,12 +135,14 @@
     'naitou_maia',
     'niimi_sora',
     'nikaidou_shinku',
+    'seira',
     'shijou_rinka',
     'sorakado_ao',
     'takakura_anri',
     'tobisawa_misaki',
     'umino_miyako',
     'yonagi',
+    'yoruno_sakura',
     'yugyouji_yoruko',
   ].map(name => ({ name, file: `${name}.css` }));
 
