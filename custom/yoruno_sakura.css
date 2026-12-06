@@ -90,7 +90,7 @@
 
   /* 背景 —— 深靛蓝（暗部靛蓝，H266），7 条是一套，改就一起改。 */
   --bodybg:     #040a1e;                 /* 图片滚走后的页面底色 */
-  --boxbg:      rgba(21, 30, 49, 0.78);  /* 半透明深靛蓝卡片（想让背景图更多地透出来就调低） */
+  --boxbg:      rgba(21, 30, 49, 0.76);  /* 半透明深靛蓝卡片（想让背景图更多地透出来就调低） */
   --tabbg:      rgba(12, 23, 48, 0.80);  /* 未选中标签页：比 --boxbg 更实一档 */
   --secbg:      #0c1730;                 /* 输入框 / 表头 */
   --secborder:  #4d5a79;
@@ -114,7 +114,7 @@
         所以 jsDelivr 回 `max-age=31536000, immutable`，浏览器一年内连刷新都不发请求。
         换图时顺手把 SHA 和文件名一起改掉即可 —— 文件名里的 -20fd4c51… 本身就是内容哈希。 */
   --theme-bg:
-    url("https://fastly.jsdelivr.net/gh/nikaidou-amane/vn-assets@6007eaf5a7ae85550af9e45bd53e504837564454/totsuraba/yoruno_sakura-20fd4c5193e81e4154346d80aef7d401d1a37387.avif");
+    url("https://fastly.jsdelivr.net/gh/nikaidou-amane/vn-assets@24aa75ad96291a02454d6ee2234a819424df297e/totsuraba/yoruno_sakura-a2f3bad8a92b0359b8dfbde55008571e6e10ac76.avif");
 
   /* 图片尺寸：「宽度」是主变量，只调倍数一处，高度自动算出来。
      ⚠️ 口径（2026-10-09 改）：**不再用单一的 vw**，改成「页头高标尺」与「视口比例」**取小者** ——
@@ -127,11 +127,11 @@
      ⚠️ 封顶值 574.56px 与 1512 以下的 38vw 都常常是小数 ——
         第 2 节的 +4px 外扩照旧必留。 */
   --page-top: 189px;
-  --theme-bg-w: min(calc(var(--page-top) * 3.04), 38vw);
+  --theme-bg-w: min(calc(var(--page-top) * 3.36), 42vw);
   /* 高度 = 宽度 ÷ 原图宽高比（宽 ÷ 高）；本图 1543×1280，所以是 1543 ÷ 1280 ≈ 1.2055。
      ⚠️ 换背景图后这个系数要一起改成「新图宽 ÷ 新图高」；
         系数写大了，渐隐层会比图片矮一截，下缘会露硬边。 */
-  --theme-bg-h: calc(var(--theme-bg-w) / 1.2055);
+  --theme-bg-h: calc(var(--theme-bg-w) / 1.5);
   /* 边缘渐隐的深度 —— ⚠️ 横向、纵向是两个独立的数，别再合并成一个：
      ⚠️ 百分比是相对「各自那层图层」算的：横向那层按图宽、纵向那层按图高。
      图贴在**右上角**，所以淡出的是**左缘 + 下缘**：
