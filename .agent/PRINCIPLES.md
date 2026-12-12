@@ -7,7 +7,7 @@
 > ⚠️ **本文件就在 `.agent/PRINCIPLES.md`，仓库根目录不放它** ——
 > 要改就改这一份；在仓库根目录另建一个 `PRINCIPLES.md` 只会得到两份不同步的副本。
 >
-> 最后更新：2026-12-06
+> 最后更新：2026-12-12
 
 ---
 
@@ -209,6 +209,46 @@
     （`himeno_towa` 曾约 200px、`izumi_hiyori` 曾约 460px）。
   - 页脚/其它压在图上文字仍按老规矩：窄屏允许压图，靠 `text-shadow` 保证可读。
 
+### 手机右缘补丁（2026-12-12 定稿；用户拍板「保持随页面滚动，只补右侧空隙」）
+
+- **症状**：手机上「图在右上角」的皮肤，图片右边空出一条（用户截图就是这么发现的）。
+- **实测**（1220px 宽的截图，`yonagi`）：图片右缘停在 **1178px**，屏幕右缘 1220px —— 差 **42px（3.4%）**；
+  这 42px 里只有页面底色，但**表格文字一直画到 1220** ⇒ 那块地方仍在页面里，只是背景图没盖上去。
+  换算成 CSS px：该机 1 CSS = 1.202 device px ⇒ 布局视口 **980**、图片右缘正好落在 **980**、
+  可视视口 ≈ **1015** ⇒ 缺的 **35 CSS px** 就是「可视视口 − 布局视口」。
+- **成因**：手机浏览器把整页缩小显示（桌面版网站模式的布局视口恒 980；内容更宽时 Chrome 的
+  shrink-to-fit 也一样），于是**可视视口（`visualViewport.width` / `innerWidth`）比布局视口
+  （`documentElement.clientWidth`）宽**；而 `body` 背景的定位区域只有布局视口那么宽 —— 百分比
+  `100%` 是按布局视口算的。⇒ **左边贴左（`left top`）的皮肤不受影响**（左缘永远和屏幕左缘对齐），
+  **只有 `right top` 的 20 套会中招**。
+- **做法**：三层图层（横向渐隐 / 纵向渐隐 / 图片）**一起**右移 `--theme-bg-bleed`，
+  让图片右缘越过布局视口、落进那条空隙；多出来的部分由画布边缘裁掉 ⇒ 正好齐平屏幕右上角。
+  ⚠️ 三层必须共用同一条 `background-position`；只挪图片会让渐隐层和图片错位。
+  ⛔ 不要用「把 `background-size` 的宽度加大」：`height: auto` 会连带把整张图放大（构图和高度都变）。
+- **值分两层**：
+  - **CSS 兜底 `4vw`**（不装脚本、只贴 Custom CSS 时用）—— 布局视口 980 时 ≈ 39px，略大于实测的 35。
+  - **脚本量精确值**：`userscript/lib/bleed.js`（主脚本用 @require 引入的 util，见 §8）的 `apply()` 把
+    `visualViewport.width + offsetLeft − clientWidth` 写成 `<html>` 的**行内** `--theme-bg-bleed`
+    （行内优先级高于 `:root`）。没有空隙时 = **0px ⇒ 一寸都不裁**；改 vnlist 的列/展示设置、
+    转屏、换页、表格重渲染都会重算（`resize` / `visualViewport.resize` / `MutationObserver` / 两次延时补量）。
+    调试：控制台 `vndbSkin.bleed()`（重量 `vndbSkin.bleed(true)`）或 util 自己的 `VNDBSkinBleed.now()` 打印当前值与两个视口宽度。
+  - ⛔ **不要用 `scrollWidth − clientWidth`** 当公式：手机上 `scrollWidth` 会被夹到 ≥ 可视视口宽，
+    量出来偏大（无头实测：布局视口 980、内容 1014，`scrollWidth` 却报 1220）。
+  - ⛔ **纯 CSS 算不出来**：CSS 里没有任何单位/函数能读到「内容有多宽」，`100%` / `vw` 一律按布局视口解析。
+  - ⚠️ 脚本里的上限是 **240px**（防极端页面把图裁光）；实测手机档位只需要 35，远够。
+- **范围**：CSS 那条补丁在 `@media (max-width: 1100px)` 里。宽屏页面不会缩放、本来就没有空隙；
+  手机「桌面版网站」模式的布局视口恒为 980（媒体查询看的就是布局视口），所以一定命中。
+- **代价**：图片右侧被裁掉「右移量」，左缘同时右移同样宽度；站标题让位是按 `--theme-bg-w` 算的，
+  所以只会更空、不会压到图上。JS 精确值时通常只有十几～几十 px；CSS 兜底 4vw 时 ≈ 图片宽度的 10%。
+- **已实测（无头 Edge + CDP 移动端仿真，`Emulation.setDeviceMetricsOverride`）**：
+  布局视口 980 / 可视视口 1220 下，`--theme-bg-bleed: 0` 时图片右缘落在 **978**（≈980），
+  `34px` 时落在 **1011（≈980+34）** —— 说明**移动端确实会把背景图画到布局视口右边**，右移多少就补多少；
+  桌面 1400 宽时脚本量出 **0px**（不裁图）。
+- **没走的那条路**：`position: fixed` 钉在视口上 —— 看着最彻底，但它同样只按**布局视口**定位
+  （缩小时同样缺那一条），而且图片不再随页面滚走；用户要保留滚动，故未采用。
+- ⚠️ 改 `--theme-bg-pos` 时：`right top` → `left top` 要把第 2b 节整段删掉（左缘不需要补丁）；
+  反向改动则要把补丁加回去。改 `--theme-bg-w` / `--theme-bg-h` 不用动它（右移量与图宽无关）。
+
 ---
 
 ## 6. 改一个变量的连带清单（最容易漏）
@@ -268,6 +308,15 @@
 - **脚本自身更新走 `raw.githubusercontent.com`**（`max-age=300`），**不能**用 jsDelivr。
   - 每次改脚本必须升 `@version`（油猴只在远端版本号更高时更新）。
   - raw 的 `content-type: text/plain` → 从链接点安装会被 Chrome 按 MIME 拦，要"从 URL 安装"或拖本地文件。
+- **只装一个用户脚本**（2026-12-13 定）：装的是 `userscript/vndb-daily-skin.user.js`。
+  手机右缘补丁（§5）是它的 **util**，住在 `userscript/lib/bleed.js`，由脚本头部
+  `@require https://raw.githubusercontent.com/nikaidou-amane/vndb-skins/main/userscript/lib/bleed.js`
+  带进同一个沙箱 —— 所以只有一个安装项，但代码是分开的文件。
+  - util 只往 `<html>` 写 `--theme-bg-bleed`，不读主题 CSS、不碰选序/缓存；
+    主脚本里只做 `typeof VNDBSkinBleed` 判断 + `watch()`，取不到就静默跳过（CSS 里还有 4vw 兜底）。
+  - ⚠️ @require 是**安装/更新时**从 raw 拉的：拉不到油猴会让**整个脚本不执行**（皮肤也不换）。
+    要排查就先看 `vndbSkin.bleed()` 的返回值（`（没加载 …/bleed.js）` 就是这个情况）。
+  - ⚠️ 改 `lib/bleed.js` **不用**动主脚本的 `@version`；油猴会在主脚本下次更新时一并重拉 @require。
 - 主地址用 **`fastly.jsdelivr.net`**（本机浏览器实测过能加载；不要因为 curl 的表现去改 host）。
 - 加/删主题只改脚本里的 `THEMES` 数组 + SHA；**主题数量 N 参与选序，增删会重排之后所有日期**（必然，不是 bug）。
 - ⚠️ `raw.githubusercontent.com` 在本机 `curl` 直连不通（不管用）→ **能不能加载一律以浏览器实测为准**。
@@ -366,6 +415,11 @@
 `koizuka_mana` 也是 454；`izumi_hiyori`/`umino_miyako` 是 `×1.72`=325；
 `niimi_sora` `×3.15`=595；`nikaidou_shinku` `×2.88`=544；`sorakado_ao` `×3.0`=567）。
 有人改了 `--theme-bg-w` / `--theme-bg-pos` / `--photo-shade` / 任一颜色之后**要重跑速览页再抄一遍**。）
+
+⚠️ **`right top` 的 20 套都带 §5 的「手机右缘补丁」**（`:root` 里 `--theme-bg-bleed: 4vw` 兜底 +
+第 2b 节那条 `@media (max-width:1100px)`）；**`left top` 的 10 套没有、也不需要**（左缘天然对齐屏幕）。
+主脚本 @require 的 `userscript/lib/bleed.js` 会把那个变量的值换成**量出来的精确 px**，所以「表格宽度变了」不用改 CSS。
+换图/改色不影响它；只有改 `--theme-bg-pos` 时才要把补丁一起镜像或删掉。
 
 ⚠️ **上表的 `bg-w` 列是 1512 视口下的宽度（= `min()` 的封顶值，2026-10-09 见 §5）**：
 `635` = `189×3.36`、`605` = `189×3.2`、`595` = `189×3.15`、`575` = `189×3.04`、`567` = `189×3.0`、

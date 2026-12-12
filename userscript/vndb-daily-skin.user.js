@@ -2,7 +2,7 @@
 // @name         VNDB Daily Skin
 // @name:zh-CN   VNDB 每日皮肤
 // @namespace    https://github.com/nikaidou-amane/vndb-skins
-// @version      2.11.0
+// @version      2.12.0
 // @description  按本地日期在 vndb-skins/custom/ 的多套主题之间轮换；document-start 同步注入，不再先闪默认皮肤
 // @author       nikaidou-amane
 // @match        https://vndb.org/*
@@ -12,6 +12,7 @@
 // @grant        GM_setValue
 // @connect      fastly.jsdelivr.net
 // @connect      cdn.jsdelivr.net
+// @require      https://raw.githubusercontent.com/nikaidou-amane/vndb-skins/main/userscript/lib/bleed.js
 // @updateURL    https://raw.githubusercontent.com/nikaidou-amane/vndb-skins/main/userscript/vndb-daily-skin.user.js
 // @downloadURL  https://raw.githubusercontent.com/nikaidou-amane/vndb-skins/main/userscript/vndb-daily-skin.user.js
 // ==/UserScript==
@@ -93,6 +94,11 @@
           影响，油猴是自己发请求）。要重装就从油猴面板「从 URL 安装」，或把本地文件拖进油猴。
        ⚠️ 每次改脚本记得升 @version（油猴只在远端版本号更高时才更新）。
        ⚠️ 万一 raw 又不通了：把这两行换回 jsDelivr @main，手动重装一次即可。
+     · 【手机右缘补丁是个 util】代码在 userscript/lib/bleed.js，靠 @require 带进来
+       （见文件头）。它只往 <html> 写 `--theme-bg-bleed`，与选序/缓存完全无关；
+       升级那个文件**不用**动这里的 @version（油猴会在下次更新本脚本时重新拉 @require）。
+       ⚠️ @require 拉失败时油猴会整个脚本不执行 —— 那时主题 CSS 里的 4vw 兜底值仍然生效，
+          只是右缘会差几个像素。不想有这层依赖就把那个文件的内容直接贴进本脚本。
    ========================================================================== */
 
 (() => {
@@ -383,6 +389,18 @@
   };
 
   /* ---------------------------------------------------------------------
+     手机右缘补丁：实现在 @require 进来的 util 里（userscript/lib/bleed.js）
+     ---------------------------------------------------------------------
+     util 只往 <html> 写 `--theme-bg-bleed`（量「可视视口 − 布局视口」），
+     和「今天用哪套皮肤」完全无关 —— 这里只负责把它挂上。
+     没加载到 util（例如把本脚本单独复制走、@require 被网络挡住）就静默跳过：
+     主题 CSS 里还有 4vw 兜底值，只是右缘会差几个像素。
+     --------------------------------------------------------------------- */
+  const bleedUtil = (typeof VNDBSkinBleed !== 'undefined' && VNDBSkinBleed)
+    || (typeof window !== 'undefined' && window.VNDBSkinBleed)
+    || null;
+
+  /* ---------------------------------------------------------------------
      选一套 + 跑
      --------------------------------------------------------------------- */
 
@@ -508,8 +526,14 @@
       for (const t of THEMES) for (const b of CDN_BASES) store.set(CACHE_PREFIX + b + t.file, '');
       return '缓存已清，vndbSkin.reload() 重新下载';
     },
+    /** 手机右缘补丁现在量到多少 px（0 = 没有空隙、没裁图）；传 true 强制重量一次 */
+    bleed: resync => bleedUtil
+      ? (resync ? bleedUtil.resync() : bleedUtil.now())
+      : '（没加载 userscript/lib/bleed.js，右缘按 CSS 的 4vw 兜底）',
   };
   try { (typeof unsafeWindow !== 'undefined' ? unsafeWindow : window).vndbSkin = api; } catch { /* ignore */ }
 
+  if (bleedUtil) bleedUtil.watch();
+  else console.warn(`${TAG} 没加载到 userscript/lib/bleed.js（@require 失败？），手机右缘按 CSS 的 4vw 兜底`);
   start();
 })();
