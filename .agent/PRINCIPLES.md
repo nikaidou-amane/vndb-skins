@@ -227,11 +227,11 @@
   ⛔ 不要用「把 `background-size` 的宽度加大」：`height: auto` 会连带把整张图放大（构图和高度都变）。
 - **值分两层**：
   - **CSS 兜底 `4vw`**（不装脚本、只贴 Custom CSS 时用）—— 布局视口 980 时 ≈ 39px，略大于实测的 35。
-  - **脚本量精确值**：`userscript/vndb-skin-bleed.user.js`（**独立脚本，与每日皮肤脚本互不依赖**）的 `apply()` 把
+  - **脚本量精确值**：`userscript/lib/bleed.js`（主脚本用 @require 引入的 util，见 §8）的 `apply()` 把
     `visualViewport.width + offsetLeft − clientWidth` 写成 `<html>` 的**行内** `--theme-bg-bleed`
     （行内优先级高于 `:root`）。没有空隙时 = **0px ⇒ 一寸都不裁**；改 vnlist 的列/展示设置、
     转屏、换页、表格重渲染都会重算（`resize` / `visualViewport.resize` / `MutationObserver` / 两次延时补量）。
-    调试：控制台 `vndbSkinBleed.now()` / `vndbSkinBleed.resync()` 打印当前值与两个视口宽度。
+    调试：控制台 `vndbSkin.bleed()`（重量 `vndbSkin.bleed(true)`）或 util 自己的 `VNDBSkinBleed.now()` 打印当前值与两个视口宽度。
   - ⛔ **不要用 `scrollWidth − clientWidth`** 当公式：手机上 `scrollWidth` 会被夹到 ≥ 可视视口宽，
     量出来偏大（无头实测：布局视口 980、内容 1014，`scrollWidth` 却报 1220）。
   - ⛔ **纯 CSS 算不出来**：CSS 里没有任何单位/函数能读到「内容有多宽」，`100%` / `vw` 一律按布局视口解析。
@@ -308,12 +308,15 @@
 - **脚本自身更新走 `raw.githubusercontent.com`**（`max-age=300`），**不能**用 jsDelivr。
   - 每次改脚本必须升 `@version`（油猴只在远端版本号更高时更新）。
   - raw 的 `content-type: text/plain` → 从链接点安装会被 Chrome 按 MIME 拦，要"从 URL 安装"或拖本地文件。
-- **仓库里有两个用户脚本，职责分开、互不依赖**（2026-12-13 拆开）：
-  - `userscript/vndb-daily-skin.user.js` —— 只负责「今天用哪套皮肤」（选序、缓存、注入、SHA）。
-  - `userscript/vndb-skin-bleed.user.js` —— 只负责手机右缘补丁（量 `--theme-bg-bleed`，见 §5）。
-    它**不读主题 CSS、不依赖每日皮肤脚本**，所以：只贴 Custom CSS 的人也能单独装它；
-    换皮肤脚本 / 换 SHA / 关掉轮换都不影响它。
-  - ⚠️ 两个脚本各自有 `@version`，升级互不牵连；`CDN_BASES` 的 SHA 只属于前者。
+- **只装一个用户脚本**（2026-12-13 定）：装的是 `userscript/vndb-daily-skin.user.js`。
+  手机右缘补丁（§5）是它的 **util**，住在 `userscript/lib/bleed.js`，由脚本头部
+  `@require https://raw.githubusercontent.com/nikaidou-amane/vndb-skins/main/userscript/lib/bleed.js`
+  带进同一个沙箱 —— 所以只有一个安装项，但代码是分开的文件。
+  - util 只往 `<html>` 写 `--theme-bg-bleed`，不读主题 CSS、不碰选序/缓存；
+    主脚本里只做 `typeof VNDBSkinBleed` 判断 + `watch()`，取不到就静默跳过（CSS 里还有 4vw 兜底）。
+  - ⚠️ @require 是**安装/更新时**从 raw 拉的：拉不到油猴会让**整个脚本不执行**（皮肤也不换）。
+    要排查就先看 `vndbSkin.bleed()` 的返回值（`（没加载 …/bleed.js）` 就是这个情况）。
+  - ⚠️ 改 `lib/bleed.js` **不用**动主脚本的 `@version`；油猴会在主脚本下次更新时一并重拉 @require。
 - 主地址用 **`fastly.jsdelivr.net`**（本机浏览器实测过能加载；不要因为 curl 的表现去改 host）。
 - 加/删主题只改脚本里的 `THEMES` 数组 + SHA；**主题数量 N 参与选序，增删会重排之后所有日期**（必然，不是 bug）。
 - ⚠️ `raw.githubusercontent.com` 在本机 `curl` 直连不通（不管用）→ **能不能加载一律以浏览器实测为准**。
@@ -415,7 +418,7 @@
 
 ⚠️ **`right top` 的 20 套都带 §5 的「手机右缘补丁」**（`:root` 里 `--theme-bg-bleed: 4vw` 兜底 +
 第 2b 节那条 `@media (max-width:1100px)`）；**`left top` 的 10 套没有、也不需要**（左缘天然对齐屏幕）。
-配套脚本 `userscript/vndb-skin-bleed.user.js` 会把那个变量的值换成**量出来的精确 px**，所以「表格宽度变了」不用改 CSS。
+主脚本 @require 的 `userscript/lib/bleed.js` 会把那个变量的值换成**量出来的精确 px**，所以「表格宽度变了」不用改 CSS。
 换图/改色不影响它；只有改 `--theme-bg-pos` 时才要把补丁一起镜像或删掉。
 
 ⚠️ **上表的 `bg-w` 列是 1512 视口下的宽度（= `min()` 的封顶值，2026-10-09 见 §5）**：
