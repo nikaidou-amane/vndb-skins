@@ -2,7 +2,7 @@
 // @name         VNDB Daily Skin
 // @name:zh-CN   VNDB 每日皮肤
 // @namespace    https://github.com/nikaidou-amane/vndb-skins
-// @version      2.12.0
+// @version      2.11.0
 // @description  按本地日期在 vndb-skins/custom/ 的多套主题之间轮换；document-start 同步注入，不再先闪默认皮肤
 // @author       nikaidou-amane
 // @match        https://vndb.org/*
@@ -93,8 +93,6 @@
           影响，油猴是自己发请求）。要重装就从油猴面板「从 URL 安装」，或把本地文件拖进油猴。
        ⚠️ 每次改脚本记得升 @version（油猴只在远端版本号更高时才更新）。
        ⚠️ 万一 raw 又不通了：把这两行换回 jsDelivr @main，手动重装一次即可。
-     · 【手机右缘补丁 --theme-bg-bleed】主题 CSS 里写的是 4vw 兜底值，脚本会在运行时
-       把它换成**量出来的精确 px**（见下面 syncBleed）。不装脚本、只贴 Custom CSS 时用 4vw。
    ========================================================================== */
 
 (() => {
@@ -385,75 +383,6 @@
   };
 
   /* ---------------------------------------------------------------------
-     手机右缘补丁的动态值：--theme-bg-bleed
-     ---------------------------------------------------------------------
-     背景：主题 CSS 里图贴在**页面右上角**（`--theme-bg-pos: right top`），
-     但 body 背景的定位区域只有**布局视口**那么宽。手机浏览器（桌面版网站模式、
-     或内容比布局视口宽时 Chrome 的 shrink-to-fit）会把整页缩小显示，于是
-     「可视视口」比「布局视口」宽出来一截 —— 图片右边就空出那一截，只看得见页面底色。
-
-     要补的宽度 = 可视视口宽 − 布局视口宽：
-       · 手机上 `window.innerWidth` / `visualViewport.width` 量的是**可视视口**（CSS px），
-         `document.documentElement.clientWidth` 是**布局视口**（桌面版模式恒 980）。
-       · 桌面、或页面没被缩小时两者相等 → 0px，**不裁图**（这正是 4vw 兜底值的毛病：
-         它在没有空隙的时候也会白白裁掉一截）。
-       · 改 vnlist 的列/展示设置会改变整页宽度 → 浏览器缩放的倍率跟着变 → 这里量出来的值
-         也会跟着变；所以换页 / 转屏 / 页面长出来内容时都要重算（下面的监听取这几路）。
-
-     ⚠️ 不要用 `scrollWidth - clientWidth`：手机上 scrollWidth 会被夹到 ≥ 可视视口宽，
-        量出来偏大（无头实测：布局视口 980、内容 1014，scrollWidth 却报 1220）。
-     ⚠️ 也不要指望纯 CSS 算出来：CSS 里没有任何单位/函数能读到「内容有多宽」，
-        `100%` / `vw` 一律按布局视口解析 —— 所以主题里的 4vw 只能是兜底。
-     ⚠️ 上限 240px：万一量出离谱的值（奇怪页面 / 极端缩放），至少别把图裁得只剩一条。
-     --------------------------------------------------------------------- */
-
-  const BLEED_MAX = 240;
-
-  /** 量一次并写进 <html> 的行内 `--theme-bg-bleed`（行内的优先级高于主题 CSS 里的 :root） */
-  const applyBleed = () => {
-    const de = document.documentElement;
-    if (!de) return 0;
-    const vv = window.visualViewport;
-    const layout = de.clientWidth || window.innerWidth || 0;
-    const visible = vv ? vv.width + vv.offsetLeft : window.innerWidth;
-    const px = Math.min(Math.max(0, Math.round(visible - layout)), BLEED_MAX);
-    if (de.style.getPropertyValue('--theme-bg-bleed') !== px + 'px') {
-      de.style.setProperty('--theme-bg-bleed', px + 'px');
-    }
-    return px;
-  };
-
-  let bleedFrame = 0;
-  /** rAF 合并：同一帧里多次触发只量一次 */
-  const syncBleed = () => {
-    if (bleedFrame) return;
-    const raf = window.requestAnimationFrame || (f => setTimeout(f, 16));
-    bleedFrame = raf(() => { bleedFrame = 0; applyBleed(); });
-  };
-
-  /** 挂上所有会改变「可视视口 / 布局视口」比例的触发源 */
-  const watchBleed = () => {
-    syncBleed();
-    window.addEventListener('resize', syncBleed, { passive: true });
-    window.addEventListener('orientationchange', syncBleed, { passive: true });
-    window.addEventListener('load', syncBleed, { passive: true });
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', syncBleed, { passive: true });
-      window.visualViewport.addEventListener('scroll', syncBleed, { passive: true });
-    }
-    // 页面内容晚一步长出来（图片解码、表格懒加载），也顺手补量两次
-    [600, 2000].forEach(ms => setTimeout(syncBleed, ms));
-    // 表格被重新渲染（换列 / 展开行）时宽度可能变，但 main 的盒子宽度不变 →
-    // ResizeObserver 看不到，得靠观察子节点变化
-    try {
-      const mo = new MutationObserver(syncBleed);
-      const root = () => document.body || document.documentElement;
-      if (document.body) mo.observe(document.body, { childList: true, subtree: true });
-      else document.addEventListener('DOMContentLoaded', () => mo.observe(root(), { childList: true, subtree: true }), { once: true });
-    } catch { /* 老浏览器没有 MutationObserver：只留 resize 那几路 */ }
-  };
-
-  /* ---------------------------------------------------------------------
      选一套 + 跑
      --------------------------------------------------------------------- */
 
@@ -579,17 +508,8 @@
       for (const t of THEMES) for (const b of CDN_BASES) store.set(CACHE_PREFIX + b + t.file, '');
       return '缓存已清，vndbSkin.reload() 重新下载';
     },
-    /** 手机右缘补丁现在量到多少 px（0 = 没有空隙、没裁图）；resync 强制重量一次 */
-    bleed: resync => {
-      const px = resync ? applyBleed() : (document.documentElement.style.getPropertyValue('--theme-bg-bleed') || '(未设置)');
-      const de = document.documentElement, vv = window.visualViewport;
-      return `--theme-bg-bleed = ${px}\n`
-        + `可视视口 ${vv ? Math.round(vv.width) : window.innerWidth}px（scale ${vv ? vv.scale.toFixed(3) : '-'}）`
-        + ` / 布局视口 ${de.clientWidth}px`;
-    },
   };
   try { (typeof unsafeWindow !== 'undefined' ? unsafeWindow : window).vndbSkin = api; } catch { /* ignore */ }
 
-  watchBleed();
   start();
 })();
