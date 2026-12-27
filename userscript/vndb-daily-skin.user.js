@@ -1,8 +1,8 @@
-// ==UserScript==
+﻿// ==UserScript==
 // @name         VNDB Daily Skin
 // @name:zh-CN   VNDB 每日皮肤
 // @namespace    https://github.com/nikaidou-amane/vndb-skins
-// @version      2.13.0
+// @version      2.13.1
 // @description  按本地日期在 vndb-skins/custom/ 的多套主题之间轮换；document-start 同步注入，不再先闪默认皮肤
 // @author       nikaidou-amane
 // @match        https://vndb.org/*
@@ -112,8 +112,8 @@
       改动 custom/ 里的主题后要一起换（当前 = "feat: add six 2026-12-27 character skins"，
       已包含全部 36 套主题，含 2026-12-27 新增的 6 套）。 */
   const CDN_BASES = [
-    'https://fastly.jsdelivr.net/gh/nikaidou-amane/vndb-skins@d3e4188f8bdf655c86b1015c3392979c2b819582/custom/',
-    'https://cdn.jsdelivr.net/gh/nikaidou-amane/vndb-skins@d3e4188f8bdf655c86b1015c3392979c2b819582/custom/',
+    'https://fastly.jsdelivr.net/gh/nikaidou-amane/vndb-skins@ee7c0c31334bfd2ecd2aa92eee123b72da8e79d6/custom/',
+    'https://cdn.jsdelivr.net/gh/nikaidou-amane/vndb-skins@ee7c0c31334bfd2ecd2aa92eee123b72da8e79d6/custom/',
   ];
 
   /** 主题清单：name 就是 custom/ 下的文件名去掉 .css，按目录名排序（现为 36 套）。
