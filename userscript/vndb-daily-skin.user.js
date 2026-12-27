@@ -2,7 +2,7 @@
 // @name         VNDB Daily Skin
 // @name:zh-CN   VNDB 每日皮肤
 // @namespace    https://github.com/nikaidou-amane/vndb-skins
-// @version      2.12.1
+// @version      2.13.0
 // @description  按本地日期在 vndb-skins/custom/ 的多套主题之间轮换；document-start 同步注入，不再先闪默认皮肤
 // @author       nikaidou-amane
 // @match        https://vndb.org/*
@@ -109,17 +109,18 @@
      --------------------------------------------------------------------- */
 
   /** 主题仓库（只有这个仓库的 custom/ 会被加载）。SHA 要对上 commit，
-      改动 custom/ 里的主题后要一起换（当前 = "feat: add five 2026-12 character skins"，
-      已包含全部 30 套主题，含 2026-12 新增的 5 套）。 */
+      改动 custom/ 里的主题后要一起换（当前 = "feat: add six 2026-12-27 character skins"，
+      已包含全部 36 套主题，含 2026-12-27 新增的 6 套）。 */
   const CDN_BASES = [
-    'https://fastly.jsdelivr.net/gh/nikaidou-amane/vndb-skins@70366a5b3ee78ba74630c6c0238a20c033e25df9/custom/',
-    'https://cdn.jsdelivr.net/gh/nikaidou-amane/vndb-skins@70366a5b3ee78ba74630c6c0238a20c033e25df9/custom/',
+    'https://fastly.jsdelivr.net/gh/nikaidou-amane/vndb-skins@d3e4188f8bdf655c86b1015c3392979c2b819582/custom/',
+    'https://cdn.jsdelivr.net/gh/nikaidou-amane/vndb-skins@d3e4188f8bdf655c86b1015c3392979c2b819582/custom/',
   ];
 
-  /** 主题清单：name 就是 custom/ 下的文件名去掉 .css，按目录名排序（现为 30 套）。
+  /** 主题清单：name 就是 custom/ 下的文件名去掉 .css，按目录名排序（现为 36 套）。
       加/删主题只改这个数组；⚠️ 主题数量 N 参与选序，增删会重排之后所有时段的安排
       （必然如此：要让"相邻两次不同"，选序就得知道 N）。 */
   const THEMES = [
+    'akizuki_kanna',
     'araya_touka',
     'arise_kaguya',
     'ayase_aisa',
@@ -129,6 +130,8 @@
     'inashiro_mikoto',
     'izumi_hiyori',
     'kazami_yui',
+    'kohaku_shiro',
+    'kohibari_kurumi',
     'koizuka_mana',
     'kuchiki_touko',
     'kujou_shizuru',
@@ -139,11 +142,14 @@
     'mukou_aoi',
     'nabari_anju',
     'naitou_maia',
+    'narusawa_rikka',
     'niimi_sora',
     'nikaidou_shinku',
+    'sakurakouji_luna',
     'seira',
     'shijou_rinka',
     'sorakado_ao',
+    'sylvia',
     'takakura_anri',
     'tobisawa_misaki',
     'umino_miyako',
