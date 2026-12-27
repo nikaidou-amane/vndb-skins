@@ -593,8 +593,8 @@ C 必须同步抬到 0.150 才把 ΔE 拉回 24.0（余量 2.0）。
   - 🔑 **可复用教训**：**别拿"画面里饱和度最高的那档"当衣服本色** —— 整张图有强环境光时，
     那一档通常是**暗部/环境色**；要取**受光的那半边**（按亮度 top 分位而不是饱和度 top 分位）。
 
-- 脚本版本 **2.13.1**，`CDN_BASES` SHA = `ee7c0c31334bfd2ecd2aa92eee123b72da8e79d6`
-  （含全部 36 套、且含 2026-12-27 那三笔改动 + 用户自己的 tweak commit 的 commit），`THEMES` 里是 **36 套**。
+- 脚本版本 **2.13.2**，`CDN_BASES` SHA = `84b9b2a7de64254fa73434b9b0559254d6ebcd41`
+  （含全部 36 套、且含 2026-12-27 那几笔改动 + 用户自己的 tweak commit 的 commit），`THEMES` 里是 **36 套**。
 - 图片仓库名 `assets` → `vn-assets` 那 10 套、以及新增 8 套的 css，**都已提交**（工作区当前干净）。
   2026-12 新增 5 套的图片在 vn-assets commit `6007eaf5…`，css 钉同一个 commit；
   **2026-12-27 新增 6 套的图片与 css 都钉在 vn-assets commit `cb4dcfbb…`**（`sylvia` 在 `kinkoi/`、
