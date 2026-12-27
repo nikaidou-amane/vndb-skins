@@ -112,8 +112,8 @@
       改动 custom/ 里的主题后要一起换（当前 = "fix(sylvia): brighten --boxtitle to the band edge"，
       已包含全部 36 套主题，含 2026-12-27 新增的 6 套）。 */
   const CDN_BASES = [
-    'https://fastly.jsdelivr.net/gh/nikaidou-amane/vndb-skins@84b9b2a7de64254fa73434b9b0559254d6ebcd41/custom/',
-    'https://cdn.jsdelivr.net/gh/nikaidou-amane/vndb-skins@84b9b2a7de64254fa73434b9b0559254d6ebcd41/custom/',
+    'https://fastly.jsdelivr.net/gh/nikaidou-amane/vndb-skins@b0948526de33e858b0564956c19f0b981f1ba2dd/custom/',
+    'https://cdn.jsdelivr.net/gh/nikaidou-amane/vndb-skins@b0948526de33e858b0564956c19f0b981f1ba2dd/custom/',
   ];
 
   /** 主题清单：name 就是 custom/ 下的文件名去掉 .css，按目录名排序（现为 36 套）。
